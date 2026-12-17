@@ -1,0 +1,6 @@
+{
+  "name": "DoseBell",
+  "description": "Accessible, offline-first medication reminder and caregiver companion app with voice alerts, multilingual and RTL support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

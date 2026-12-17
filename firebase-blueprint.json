@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and accessibility/sync preferences stored privately per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Optional user email address." },
+        "cloudBackupEnabled": { "type": "boolean", "description": "Whether cloud sync is enabled." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "ur", "ar", "es"],
+          "description": "ISO language code."
+        },
+        "accessibilityMode": { "type": "boolean", "description": "Large readable accessibility UI toggle." },
+        "highContrast": { "type": "boolean", "description": "High contrast theme toggle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "cloudBackupEnabled", "preferredLanguage", "accessibilityMode", "highContrast", "createdAt", "updatedAt"]
+    },
+    "Medication": {
+      "title": "Medication",
+      "description": "Prescribed medication schedule entered by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Patient owner UID." },
+        "name": { "type": "string", "description": "Medication name." },
+        "dosage": { "type": "string", "description": "Prescribed dosage exactly as entered by user." },
+        "instructions": { "type": "string", "description": "Optional healthcare instructions." },
+        "scheduleTimes": { "type": "array", "description": "List of HH:mm times." },
+        "daysOfWeek": { "type": "array", "description": "List of day numbers 1..7." },
+        "startDateEpochDay": { "type": "integer", "description": "Start date in epoch days." },
+        "endDateEpochDay": { "type": "integer", "description": "Optional end date in epoch days (-1 if ongoing)." },
+        "imageKey": { "type": "string", "description": "Visual medicine icon/color preset key." },
+        "active": { "type": "boolean", "description": "Whether reminders are active." },
+        "caregiverUids": { "type": "array", "description": "Authorized caregiver UIDs." },
+        "caregiverEditorUids": { "type": "array", "description": "Caregiver UIDs allowed to manage reminders." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "name", "dosage", "instructions", "scheduleTimes", "daysOfWeek", "startDateEpochDay", "endDateEpochDay", "imageKey", "active", "caregiverUids", "caregiverEditorUids", "createdAt", "updatedAt"]
+    },
+    "DoseLog": {
+      "title": "DoseLog",
+      "description": "Daily scheduled dose confirmation/history record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Patient owner UID." },
+        "medicationId": { "type": "string", "description": "Associated medication ID." },
+        "medicationName": { "type": "string", "description": "Medication name snapshot." },
+        "dosage": { "type": "string", "description": "Dosage snapshot." },
+        "scheduledDateEpochDay": { "type": "integer", "description": "Date in epoch days." },
+        "scheduledTime": { "type": "string", "description": "Scheduled HH:mm time." },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "TAKEN", "SKIPPED", "MISSED"],
+          "description": "Dose acknowledgement status."
+        },
+        "actionAtMillis": { "type": "integer", "description": "Timestamp of action in millis." },
+        "caregiverUids": { "type": "array", "description": "Denormalized authorized caregiver UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "medicationId", "medicationName", "dosage", "scheduledDateEpochDay", "scheduledTime", "status", "actionAtMillis", "caregiverUids", "createdAt", "updatedAt"]
+    },
+    "CaregiverLink": {
+      "title": "CaregiverLink",
+      "description": "Explicitly consented link between a patient and a trusted caregiver.",
+      "type": "object",
+      "properties": {
+        "patientUid": { "type": "string", "description": "Patient owner UID." },
+        "patientName": { "type": "string", "description": "Patient display label." },
+        "caregiverUid": { "type": "string", "description": "Caregiver UID once accepted, empty while pending." },
+        "caregiverName": { "type": "string", "description": "Caregiver display label." },
+        "inviteCode": { "type": "string", "description": "Unique invite code matching document ID." },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "ACTIVE", "REVOKED"],
+          "description": "Link lifecycle status."
+        },
+        "canViewSchedule": { "type": "boolean", "description": "Permission to view schedules." },
+        "canReceiveMissedAlerts": { "type": "boolean", "description": "Permission to view missed-dose status." },
+        "canManageReminders": { "type": "boolean", "description": "Permission to help manage reminders." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["patientUid", "patientName", "caregiverUid", "caregiverName", "inviteCode", "status", "canViewSchedule", "canReceiveMissedAlerts", "canManageReminders", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preference document."
+    },
+    "/medications/{medicationId}": {
+      "schema": { "$ref": "#/entities/Medication" },
+      "description": "Patient medication schedules with denormalized caregiver access lists."
+    },
+    "/dose_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DoseLog" },
+      "description": "Dose acknowledgement history with denormalized caregiver read/alert access."
+    },
+    "/caregiver_links/{linkId}": {
+      "schema": { "$ref": "#/entities/CaregiverLink" },
+      "description": "Consented patient-caregiver access links."
+    }
+  }
+}
